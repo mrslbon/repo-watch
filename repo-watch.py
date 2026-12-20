@@ -51,10 +51,20 @@ def write_report(repos, output_file="report.txt"):
     print(f"Relatório salvo em {output_file}")
 
 def main():
-    target_dir = sys.argv[1] if len(sys.argv) > 1 else "."
+    args = sys.argv[1:]
+    dirty_only = "--dirty-only" in args
+    paths = [a for a in args if a != "--dirty-only"]
+    target_dir = paths[0] if paths else "."
+
     repos = scan_repositories(target_dir)
-    for r in repos:
-        print(r)
+    if dirty_only:
+        repos = [r for r in repos if not r["clean"]]
+
+    if not repos:
+        print("Nenhum repositório correspondente encontrado.")
+        return
+
+    write_report(repos)
 
 
 if __name__ == "__main__":
